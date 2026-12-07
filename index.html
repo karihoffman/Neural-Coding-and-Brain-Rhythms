@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Brain from Inside Out &middot; PSY 4744 / 8744</title>
+<meta name="description" content="A Vanderbilt seminar on neural population coding and brain rhythms. Replay, sleep, prediction, and internal models. A discussion-based exploration of emerging fields of study. No programming required.">
+<style>
+:root{
+  --bg:#05060d; --ink:#eaf0ff; --dim:#9aa6c4;
+  --c1:#5ef3d6; --c2:#b07bff; --c3:#ff6ba6; --c4:#ffd166;
+  --panel:rgba(18,22,44,.72); --line:rgba(160,180,255,.18);
+  --sans:"Segoe UI",ui-sans-serif,system-ui,-apple-system,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;
+ -webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+ background:
+  radial-gradient(60vw 60vw at 12% 8%, rgba(176,123,255,.20), transparent 60%),
+  radial-gradient(55vw 55vw at 88% 18%, rgba(94,243,214,.14), transparent 60%),
+  radial-gradient(70vw 50vw at 50% 110%, rgba(255,107,166,.14), transparent 60%);}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 22px}
+h1,h2,h3{line-height:1.1;margin:0 0 .4em}
+a{color:var(--c1)}
+.mono{font-family:ui-monospace,Consolas,monospace;letter-spacing:.06em}
+
+/* ---------- HERO ---------- */
+#hero{position:relative;min-height:100svh;display:flex;align-items:center;overflow:hidden;padding:72px 0 90px}
+.herowrap{text-align:center}
+.kicker{font-size:.76rem;letter-spacing:.26em;text-transform:uppercase;color:var(--c1);margin-bottom:14px}
+h1.t1{font-size:clamp(2rem,5.6vw,4.4rem);font-weight:800;letter-spacing:-.03em;margin:0;
+  background:linear-gradient(100deg,#fff 15%,var(--c1) 75%);-webkit-background-clip:text;background-clip:text;
+  color:transparent;filter:drop-shadow(0 0 36px rgba(140,120,255,.25))}
+.stage{position:relative;width:min(1060px,94vw);height:clamp(280px,40vh,440px);margin:2px auto 6px}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.wordrow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2;
+  display:flex;align-items:baseline;gap:0;pointer-events:none}
+.w-in,.w-out{font-weight:800;letter-spacing:-.03em;line-height:1;
+  font-size:clamp(2.6rem,7.6vw,6.1rem);white-space:nowrap}
+.w-in{color:#9ffff0;text-shadow:0 0 32px rgba(5,6,13,.98),0 0 14px rgba(5,6,13,1),0 0 64px rgba(94,243,214,.40)}
+.w-out{margin-left:.42em;color:#c79bff;text-shadow:0 0 36px rgba(176,123,255,.40)}
+.tagline{font-size:clamp(1rem,2vw,1.3rem);max-width:60ch;margin:14px auto 0;color:#dbe4ff}
+.tagline b{color:var(--c1);font-weight:600}
+.booknote{margin:14px auto 0;color:var(--dim);font-size:.95rem;max-width:52ch}
+.booknote i{color:#dbe4ff}
+.pills{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px;justify-content:center}
+.pill{border:1px solid var(--line);background:rgba(255,255,255,.04);backdrop-filter:blur(6px);
+ padding:8px 15px;border-radius:999px;font-size:.86rem;color:#cfd9ff}
+.pill.hot{border-color:rgba(94,243,214,.5);color:var(--c1);box-shadow:0 0 22px rgba(94,243,214,.18) inset}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:18px;padding:14px 26px;border-radius:999px;
+ font-weight:650;text-decoration:none;color:#06121a;background:linear-gradient(95deg,var(--c1),#9ae9ff 60%,var(--c2));
+ box-shadow:0 10px 40px rgba(94,243,214,.28);transition:transform .18s ease, box-shadow .18s}
+.cta:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 14px 50px rgba(176,123,255,.4)}
+.scrollcue{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);z-index:2;color:var(--dim);
+ font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,0);opacity:.55}50%{transform:translate(-50%,8px);opacity:1}}
+
+/* ---------- SECTIONS ---------- */
+section{padding:92px 0;position:relative;z-index:1}
+.eyebrow{font-size:.74rem;letter-spacing:.26em;text-transform:uppercase;color:var(--c2);margin-bottom:14px}
+h2{font-size:clamp(1.8rem,4.2vw,3rem);font-weight:750;letter-spacing:-.02em}
+.lead{color:var(--dim);max-width:62ch;font-size:1.05rem}
+
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:18px;margin-top:34px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;
+ backdrop-filter:blur(10px);transition:transform .2s ease,border-color .2s,box-shadow .2s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-4px);border-color:rgba(94,243,214,.45);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.card h3{font-size:1.08rem;margin-bottom:6px}
+.card p{margin:0;color:var(--dim);font-size:.93rem}
+.card canvas{width:100%;height:92px;display:block;margin:4px 0 14px;border-radius:10px;background:rgba(0,0,0,.35)}
+.cap{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--c4);margin-bottom:10px}
+
+/* audience cards */
+.aud{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:30px}
+.aud div{border-left:2px solid var(--c2);padding:4px 0 4px 16px}
+.aud h3{font-size:.95rem;color:var(--c1);letter-spacing:.05em}
+.aud p{margin:0;color:var(--dim);font-size:.92rem}
+
+/* ---------- MAP ---------- */
+#mapWrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:30px;align-items:center;margin-top:30px}
+@media(max-width:900px){#mapWrap{grid-template-columns:1fr}}
+#map{width:100%;height:auto;overflow:visible;cursor:grab}
+#map .edge{stroke:rgba(150,170,255,.22);stroke-width:1.2;fill:none;transition:stroke .25s,stroke-width .25s}
+#map .edge.on{stroke:var(--c1);stroke-width:2.2;filter:drop-shadow(0 0 6px rgba(94,243,214,.8))}
+#map .node{cursor:pointer}
+#map .node circle{fill:#0d1230;stroke:rgba(160,180,255,.45);stroke-width:1.6;transition:all .22s}
+#map .node:hover circle{stroke:var(--c1);fill:#13204a;r:25}
+#map .node.on circle{fill:url(#ng);stroke:#fff;filter:drop-shadow(0 0 14px rgba(94,243,214,.75))}
+#map .node text{font-size:13px;font-weight:700;fill:#dbe4ff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#map .node.on text{fill:#04121a}
+#map .lbl{font-size:11.5px;fill:#9aa6c4;pointer-events:none;transition:fill .2s}
+#map .node.on ~ .lbl{fill:#fff}
+.hubtext{font-size:15px;font-weight:800;fill:#fff;text-anchor:middle}
+.hubsub{font-size:9.5px;fill:var(--c1);text-anchor:middle;letter-spacing:.18em}
+#detail{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px 26px 30px;
+ backdrop-filter:blur(12px);min-height:340px}
+#detail .num{font-size:.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--c1)}
+#detail h3{font-size:1.5rem;margin:.25em 0 .4em}
+#detail .hook{color:#e7ecff;font-size:1.02rem;border-left:2px solid var(--c3);padding-left:14px;margin-bottom:18px}
+#detail ul{margin:0;padding-left:18px;color:var(--dim);font-size:.94rem}
+#detail li{margin-bottom:7px}
+.tagrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tag{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line);
+ border-radius:999px;padding:4px 11px;color:var(--c2)}
+.hint{color:var(--dim);font-size:.85rem;margin-top:14px}
+
+/* ---------- CLOUD ---------- */
+#cloudBox{position:relative;width:min(100%,820px);margin:30px auto 0;aspect-ratio:1/1;
+ border:1px solid var(--line);border-radius:22px;background:rgba(10,14,32,.5);overflow:hidden}
+#cloudCanvas{width:100%;height:100%;display:block;cursor:pointer}
+#cloudInfo{text-align:center;margin-top:20px;min-height:52px;color:var(--dim);font-size:.95rem}
+#cloudInfo b{color:var(--c1)}
+
+/* ---------- RUNS / FOOTER ---------- */
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:30px}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.row .big{font-size:2rem;font-weight:800;color:var(--c1);letter-spacing:-.02em}
+.row p{margin:.3em 0 0;color:var(--dim);font-size:.92rem}
+footer{padding:70px 0 90px;border-top:1px solid var(--line);text-align:center}
+footer h2{margin-bottom:.3em}
+.fine{color:var(--dim);font-size:.9rem;margin-top:16px}
+.quote{max-width:54ch;margin:40px auto 0;color:#cfd9ff;font-size:1.1rem;font-style:italic;text-align:center}
+body.anim .reveal{opacity:0;transform:translateY(26px)}
+.reveal{transition:opacity .7s ease,transform .7s ease}
+body.anim .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){body.anim .reveal{opacity:1;transform:none}*{animation:none!important}}
+.wordrow{top:40%!important}
+.w-out{margin-left:.45em}
+</style>
+</head>
+<body>
+<section id="hero">
+<div class="wrap herowrap">
+  <div class="kicker">Vanderbilt &middot; PSY 4744 / 8744 &middot; Seminar in Neuroscience</div>
+  <h1 class="t1">The Brain from</h1>
+  <div class="stage">
+    <canvas id="heroCanvas"></canvas>
+    <div class="wordrow"><span class="w-in">Inside</span><span class="w-out">Out</span></div>
+  </div>
+  <p class="tagline">Your brain is not a camera. It is a <b>forecaster</b> that runs on its own rhythms, replays your day while you sleep, and shows you its best guess about the world. <b>This seminar is about deciphering that neural code.</b></p>
+  <div class="pills">
+    <span class="pill hot">No programming required</span>
+    <span class="pill hot">Discussion-based exploration of emerging fields of study</span>
+    <span class="pill">TTh 2:45 &ndash; 4:00</span>
+    <span class="pill">Wilson Hall 519</span>
+    <span class="pill">Dr. Kari Hoffman</span>
+  </div>
+  <a class="cta" href="#map-section">Explore the course &rarr;</a>
+</div>
+<div class="scrollcue">scroll</div>
+</section>
+
+<section id="why">
+<div class="wrap">
+  <div class="eyebrow reveal">The starting point</div>
+  <h2 class="reveal">Perception is something you do,<br>not something that happens to you.</h2>
+  <p class="lead reveal">Perception is active. Perception happens as we move through the world, separating changes in the world that we cause from our own movement and changes in the environment itself. Every command to move is sent twice, once to the muscles and once back into the brain as a corollary discharge, and that copy is how the brain tells its own doing from the world’s. Memory and planning are built on the same self-generated activity: rhythms, assemblies and replayed sequences.</p>
+  
+  <div class="grid4">
+    <div class="card reveal"><div class="cap">Embodied rhythms</div><canvas data-anim="theta"></canvas><h3>Rhythms you move in</h3><p>Sniffing, whisking, looking: perception is paced by the body doing things, and the rhythms follow the movement.</p></div>
+    <div class="card reveal"><div class="cap">Offline states</div><canvas data-anim="sleep"></canvas><h3>Sleep and ripples</h3><p>Sharp-wave ripples punch through slow sleep oscillations. Memories get sorted, compressed, and kept.</p></div>
+    <div class="card reveal"><div class="cap">Replay</div><canvas data-anim="replay"></canvas><h3>Replay and preplay</h3><p>Sequences rerun at ten times speed, forward and backward. Some replay is a generative prediction of where you could go, along a path you never actually took.</p></div>
+    <div class="card reveal"><div class="cap">Internal models</div><canvas data-anim="predict"></canvas><h3>The brain's best guess</h3><p>Prediction first, evidence second. What you perceive is a controlled guess that the world only gets to correct.</p></div>
+  </div>
+</div>
+</section>
+
+
+<section id="map-section">
+<div class="wrap">
+  <div class="eyebrow reveal">The map</div>
+  <h2 class="reveal">Click a node.<br>See what we discuss.</h2>
+  <p class="lead reveal">Thirteen chapters of Gy&ouml;rgy Buzs&aacute;ki's <i>The Brain from Inside Out</i>, each paired with a primary research article that a student presents and then leads the room through.</p>
+  <div id="mapWrap">
+    <svg id="map" viewBox="0 0 760 760" role="img" aria-label="Interactive map of seminar topics">
+      <defs>
+        <radialGradient id="ng"><stop offset="0%" stop-color="#9ffff0"/><stop offset="100%" stop-color="#5ef3d6"/></radialGradient>
+        <radialGradient id="hg"><stop offset="0%" stop-color="#2a1c58"/><stop offset="100%" stop-color="#0a0e26"/></radialGradient>
+      </defs>
+      <g id="edges"></g>
+      <circle cx="380" cy="380" r="86" fill="url(#hg)" stroke="rgba(176,123,255,.6)" stroke-width="2"/>
+      <text class="hubtext" x="380" y="370">INSIDE</text>
+      <text class="hubtext" x="380" y="392">OUT</text>
+      <text class="hubsub" x="380" y="414">13 CHAPTERS</text>
+      <g id="nodes"></g>
+    </svg>
+    <div id="detail"></div>
+  </div>
+</div>
+</section>
+
+<section id="cloud-section">
+<div class="wrap">
+  <div class="eyebrow reveal">Course topics</div>
+  <div id="cloudBox" class="reveal"><canvas id="cloudCanvas"></canvas></div>
+  <div id="cloudInfo">Pick a word.</div>
+</div>
+</section>
+
+<section id="runs">
+<div class="wrap">
+  <div class="eyebrow reveal">How it runs</div>
+  <h2 class="reveal">A seminar, not a lecture.</h2>
+  <p class="lead reveal">Seventy-five minutes, twice a week, around a table. You present once, you read closely every week, and you talk. There is no exam.</p>
+  <div class="rows">
+    <div class="row reveal"><div class="big">30%</div><h3>Presentation</h3><p>One 30-minute talk on a paper you own for the semester, then 30 minutes of discussion you lead.</p></div>
+    <div class="row reveal"><div class="big">30%</div><h3>Reading questions</h3><p>Short written responses before each chapter. They are what makes the room sharp.</p></div>
+    <div class="row reveal"><div class="big">40%</div><h3>Participation</h3><p>In class and online. The best sessions are the ones where the instructor talks least.</p></div>
+    <div class="row reveal"><div class="big">0</div><h3>Prerequisites</h3><p>No coding and no electrophysiology background required. A discussion-based exploration of emerging fields of study.</p></div>
+  </div>
+  <p class="quote reveal">&ldquo;Brains, unlike our digital devices, are idiosyncratic. Rather than being a faulty transcriber of what is present in the world, the brain may be doing an exquisite job of interpreting and forecasting likely scenarios.&rdquo;</p>
+</div>
+</section>
+
+<footer>
+<div class="wrap">
+  <div class="eyebrow">Spring &middot; TTh 2:45&ndash;4:00 &middot; Wilson Hall 519</div>
+  <h2>PSY 4744 &middot; PSY 8744</h2>
+  <p class="lead" style="margin:0 auto">Seminar in Neuroscience: Neural Population Coding and Brain Rhythms.<br>Undergraduates enroll in 4744, graduate students in 8744.</p>
+  <a class="cta" href="mailto:kari.hoffman@vanderbilt.edu?subject=PSY%204744%2F8744%20seminar">Email Dr. Hoffman &rarr;</a>
+  <p class="fine" style="margin-top:26px;opacity:.8">This page was created by Dr. Hoffman with AI assistance for graphic design elements from the course content.</p>
+</div>
+</footer>
+
+<script>
+const DATA = {"chapters": [{"n": 1, "title": "The Problem", "topics": ["The inside-out hypothesis: behavior as a reflection of internal brain dynamics", "Critique of stimulus–response frameworks", "The challenge of decoding neural activity", "Neural code as a product of prior internal models", "Overview of main coding schemes: rate, temporal, ensemble, and predictive coding"], "hook": "Your brain is not a camera. What if it never was in the business of representing the world at all?", "tags": ["systems neuro", "cog neuro", "psych"], "short": "The Problem"}, {"n": 2, "title": "Causation and Logic in Neuroscience", "topics": ["What counts as an explanation in neuroscience?", "Correlation vs. causation and the limits of interventionist logic", "Circular causality and dynamic feedback in neural systems", "Relationship between mechanistic and dynamical accounts of brain activity", "Philosophical implications for interpreting the neural code"], "hook": "Stimulate here, behavior changes there. Does that mean you found the causal neural mechanism underlying that behavior? Don't be too sure.", "tags": ["systems neuro", "comp neuro"], "short": "Causation and Logic"}, {"n": 3, "title": "Perception from Action", "topics": ["The brain as an active generator of perceptual hypotheses", "Reafference and predictive processing", "Neural ensembles as encoders of behavioral context", "Role of internal dynamics in perceptual stability", "Coding schemes linking motor preparation and perception", "Feedback loops and adaptive model updating"], "hook": "You do not see and then act. You act, and that is how seeing works.", "tags": ["psych", "cog neuro", "systems neuro"], "short": "Perception from Action"}, {"n": 4, "title": "Neuronal Assembly: The Fundamental Unit of Communication", "topics": ["Hebbian cell assemblies as a basic unit of representation", "Temporal coordination and phase locking", "Beyond single neurons: population and ensemble coding", "How assemblies enable flexible, contextual representations", "Rhythmic coordination among distributed assemblies"], "hook": "Single neurons are letters. Assemblies are the words. Here is where the reading starts.", "tags": ["cellular/circuit neuro", "systems neuro"], "short": "Neuronal Assembly"}, {"n": 5, "title": "Internalization of Experience: Cognition from Action", "topics": ["Learning as internal model construction", "How repeated actions generate predictive structures", "Internalization of feedback loops into cognitive functions", "Emergence of abstract representation from sensorimotor grounding"], "hook": "How doing turns into thinking: the origin story of abstract thought from plain movement.", "tags": ["psych", "cog neuro"], "short": "Cognition from Action"}, {"n": 6, "title": "Brain Rhythms Provide a Framework for Neural Syntax", "topics": ["Oscillations as structuring principles for neural communication", "Gamma, theta, and ripple rhythms as temporal organizers", "Neural syntax: how temporal coordination enables meaning", "Interaction of rhythms and assemblies in information flow", "Implications for the dynamics of thought and perception"], "hook": "Theta, gamma, ripples. The brain's punctuation marks, and what goes wrong when they slip.", "tags": ["circuit neuro", "comp neuro", "neuroAI"], "short": "Brain Rhythms"}, {"n": 7, "title": "Internally Organized Cell Assembly Trajectories", "topics": ["Sequential activation of assemblies as internal trajectories", "Representing time, planning, and navigation through sequences", "Network dynamics and path integration", "Ensemble coding of transitions between cognitive states"], "hook": "Sequences of assemblies fire without any input at all: the machinery of planning and imagining.", "tags": ["systems neuro", "comp neuro"], "short": "Assembly Trajectories"}, {"n": 8, "title": "Internally Organized Activity During Offline Brain States", "topics": ["Replay, preplay, and consolidation mechanisms", "Role of spontaneous activity in memory formation", "How dreams and rest states refine internal models", "Offline coding as adaptive simulation of future actions", "Generative models that recapitulate offline sleep states"], "hook": "Replay, preplay, dreams. The hippocampus reruns the day at ten times speed while you sleep.", "tags": ["systems neuro", "cog neuro", "psych"], "short": "Offline Brain States"}, {"n": 9, "title": "Enhancing Brain Performance by Externalizing Thought", "topics": ["Brain–tool interaction and cognitive scaffolding", "Distributed cognition and external memory systems", "Adaptive use of environments to extend internal processing", "Implications for artificial intelligence and brain–computer interfaces"], "hook": "Notebooks, phones, AI, brain-computer interfaces: thinking offloaded onto the world.", "tags": ["BME", "neuroAI", "cog neuro"], "short": "Externalizing Thought"}, {"n": 10, "title": "Space and Time in the Brain", "topics": ["How neural codes represent spatial and temporal relations", "The hippocampal map as a general coding framework", "Synchrony and sequence in constructing mental timelines", "Integration of space, time, and action within unified internal models"], "hook": "Place cells, grid cells, and the claim that your memory for events runs on a navigation system.", "tags": ["systems neuro", "cog neuro"], "short": "Space and Time"}, {"n": 11, "title": "Gain and Abstraction", "topics": ["Gain modulation and neural context sensitivity", "Abstraction as compression of ensemble representations", "Scaling of signals and the emergence of invariant representations", "Relationship between attention, gain, and information weighting"], "hook": "Attention as a volume knob, abstraction as compression. How brains get more from less.", "tags": ["comp neuro", "systems neuro"], "short": "Gain and Abstraction"}, {"n": 12, "title": "Everything Is a Relationship: The Nonegalitarian, Log-Scaled Brain", "topics": ["Logarithmic organization and relational coding in neural activity", "Unequal representation and its efficiency for adaptive modeling", "Ensemble coding of relative magnitudes and relationships", "How scale and bias shape perception, memory, and attention", "Theoretical links between log-scaling and efficient neural computation"], "hook": "A few loud neurons do most of the talking. Brains are log-scaled, and that turns out to be efficient.", "tags": ["comp neuro", "cellular/circuit neuro"], "short": "The Log-Scaled Brain"}, {"n": 13, "title": "The Brain’s Best Guess", "topics": ["Probabilistic coding and Bayesian inference in neural dynamics", "Predictive processing and generative models of the world", "How internally generated activity encodes uncertainty and expectation", "Ensemble coding as evidence accumulation and belief updating", "Integrating the inside-out model with philosophical views of knowledge and causation"], "hook": "Perception as controlled hallucination: the brain's best guess, and what happens when the guess wins.", "tags": ["comp neuro", "neuroAI", "psych"], "short": "The Brain's Best Guess"}], "cloud": [{"t": "hippocampus", "n": 545, "ch": [10], "w": 280}, {"t": "sequences", "n": 351, "ch": [7, 10], "w": 351}, {"t": "memory", "n": 301, "ch": [8, 9, 12], "w": 301}, {"t": "oscillations", "n": 223, "ch": [4, 6], "w": 223}, {"t": "perception", "n": 209, "ch": [3, 6, 12], "w": 209}, {"t": "body", "n": 197, "ch": [3, 5], "w": 197}, {"t": "sharp-wave ripples", "n": 165, "ch": [6], "w": 90}, {"t": "sleep", "n": 156, "ch": [8], "w": 340}, {"t": "prediction", "n": 144, "ch": [1, 3, 5, 13], "w": 210}, {"t": "sharp wave", "n": 136, "ch": [6, 8], "w": 136}, {"t": "theta rhythm", "n": 134, "ch": [6], "w": 134}, {"t": "learning", "n": 130, "ch": [5], "w": 130}, {"t": "cell assemblies", "n": 128, "ch": [4, 6, 7], "w": 128}, {"t": "navigation", "n": 113, "ch": [7], "w": 113}, {"t": "language", "n": 113, "ch": [6], "w": 113}, {"t": "log scale", "n": 109, "ch": [0, 2, 11, 12], "w": 109}, {"t": "place cells", "n": 108, "ch": [10], "w": 108}, {"t": "imagination", "n": 100, "ch": [8, 13], "w": 190}, {"t": "synchrony", "n": 87, "ch": [4, 10], "w": 87}, {"t": "abstraction", "n": 78, "ch": [5, 11], "w": 78}, {"t": "evolution", "n": 76, "ch": [5, 11], "w": 76}, {"t": "entorhinal", "n": 73, "ch": [10], "w": 73}, {"t": "gamma", "n": 72, "ch": [6], "w": 72}, {"t": "replay", "n": 70, "ch": [8], "w": 70}, {"t": "plasticity", "n": 67, "ch": [4], "w": 180}, {"t": "reward", "n": 66, "ch": [5], "w": 66}, {"t": "attention", "n": 61, "ch": [11, 12], "w": 61}, {"t": "emotion", "n": 55, "ch": [1, 3], "w": 55}, {"t": "robots", "n": 54, "ch": [9], "w": 54}, {"t": "inference", "n": 51, "ch": [13], "w": 51}, {"t": "brain rhythms", "n": 50, "ch": [4, 6], "w": 50}, {"t": "spontaneous activity", "n": 49, "ch": [8], "w": 49}, {"t": "consciousness", "n": 46, "ch": [13], "w": 46}, {"t": "artificial intelligence", "n": 36, "ch": [9], "w": 72}, {"t": "grid cells", "n": 34, "ch": [10], "w": 34}, {"t": "intelligence", "n": 26, "ch": [9], "w": 26}, {"t": "epilepsy", "n": 25, "ch": [6], "w": 25}, {"t": "consolidation", "n": 22, "ch": [8], "w": 22}, {"t": "self", "n": 20, "ch": [5, 9], "w": 20}, {"t": "neural syntax", "n": 20, "ch": [6], "w": 20}, {"t": "mind reading", "n": 18, "ch": [1], "w": 18}, {"t": "creativity", "n": 16, "ch": [9, 13], "w": 16}, {"t": "noise", "n": 16, "ch": [2, 12], "w": 16}, {"t": "dreams", "n": 13, "ch": [8], "w": 150}, {"t": "time travel", "n": 8, "ch": [7, 10], "w": 8}, {"t": "planning", "n": 8, "ch": [7], "w": 8}, {"t": "uncertainty", "n": 8, "ch": [13], "w": 8}, {"t": "schizophrenia", "n": 7, "ch": [6, 13], "w": 58}, {"t": "free will", "n": 5, "ch": [2, 3], "w": 5}, {"t": "brain-computer interface", "n": 3, "ch": [9], "w": 3}, {"t": "corollary discharge", "n": 54, "ch": [3], "w": 54}, {"t": "movement", "n": 220, "ch": [3, 5, 6, 7], "w": 220}, {"t": "parietal", "n": 78, "ch": [3, 10, 11], "w": 78}, {"t": "prefrontal", "n": 46, "ch": [5, 11, 13], "w": 46}, {"t": "orbitofrontal", "n": 1, "ch": [11], "w": 1}, {"t": "pyramidal", "n": 96, "ch": [4, 6], "w": 96}, {"t": "parvalbumin", "n": 1, "ch": [4, 6], "w": 48}, {"t": "inhibitory", "n": 54, "ch": [4, 6], "w": 54}]};
+const CH = DATA.chapters, CLOUD = DATA.cloud;
+const PAL = ['#5ef3d6','#b07bff','#ff6ba6','#ffd166','#7fb4ff','#9ffff0'];
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- hero: triangulated brain + thought bubble ---------------- */
+function circum(a,b,c){
+  const ad=a[0]*a[0]+a[1]*a[1], bd=b[0]*b[0]+b[1]*b[1], cd=c[0]*c[0]+c[1]*c[1];
+  const D=2*(a[0]*(b[1]-c[1])+b[0]*(c[1]-a[1])+c[0]*(a[1]-b[1]));
+  if(Math.abs(D)<1e-9) return null;
+  const ux=(ad*(b[1]-c[1])+bd*(c[1]-a[1])+cd*(a[1]-b[1]))/D;
+  const uy=(ad*(c[0]-b[0])+bd*(a[0]-c[0])+cd*(b[0]-a[0]))/D;
+  return {x:ux,y:uy,r2:(ux-a[0])**2+(uy-a[1])**2};
+}
+function delaunay(pts){
+  if(pts.length<3) return [];
+  let minx=Infinity,miny=Infinity,maxx=-Infinity,maxy=-Infinity;
+  pts.forEach(p=>{minx=Math.min(minx,p[0]);miny=Math.min(miny,p[1]);maxx=Math.max(maxx,p[0]);maxy=Math.max(maxy,p[1]);});
+  const dx=maxx-minx, dy=maxy-miny, dm=Math.max(dx,dy)*12;
+  const mx=(minx+maxx)/2, my=(miny+maxy)/2;
+  const P=pts.concat([[mx-dm,my-dm],[mx+dm,my-dm],[mx,my+dm]]);
+  const n=pts.length;
+  let tris=[[n,n+1,n+2]];
+  for(let i=0;i<n;i++){
+    const bad=[], edges=[];
+    for(const t of tris){
+      const cc=circum(P[t[0]],P[t[1]],P[t[2]]);
+      if(cc && (P[i][0]-cc.x)**2+(P[i][1]-cc.y)**2 < cc.r2) bad.push(t);
+    }
+    for(const t of bad){ edges.push([t[0],t[1]],[t[1],t[2]],[t[2],t[0]]); }
+    tris = tris.filter(t=>bad.indexOf(t)<0);
+    const keep = edges.filter((e,ei)=>!edges.some((f,fi)=>fi!==ei && ((e[0]===f[0]&&e[1]===f[1])||(e[0]===f[1]&&e[1]===f[0]))));
+    keep.forEach(e=>tris.push([e[0],e[1],i]));
+  }
+  return tris.filter(t=>t[0]<n&&t[1]<n&&t[2]<n);
+}
+(function(){
+  const c=document.getElementById('heroCanvas'), x=c.getContext('2d');
+  /* silhouette traced to the lateral profile that read best; no invented sulci */
+  ﻿const OUT=[[.055,.44],[.075,.31],[.135,.20],[.235,.115],[.365,.065],[.515,.045],[.655,.075],
+             [.775,.145],[.865,.255],[.915,.375],[.925,.485],[.875,.575],[.800,.625],[.725,.655],
+             [.660,.715],[.580,.750],[.500,.730],[.462,.800],[.440,.930],[.392,.930],[.350,.795],
+             [.300,.720],[.220,.700],[.140,.620],[.080,.520]];
+  /* layout constants measured off reference network-brain images (units: brain long axis)
+     spacing 0.062, dot radius 0.006-0.015, each dot wired to 2-3 near neighbours only */
+  const MINSEP=0.062, RMIN=0.0060, RMAX=0.0150, LINK=0.108, MAXDEG=3;
+  let W,H,P=[],EDG=[],SPARK=[],BX,BY,BW,BH,dpr=Math.min(devicePixelRatio||1,2);
+  const inside=(u,v)=>{let hit=false;
+    for(let i=0,j=OUT.length-1;i<OUT.length;j=i++){
+      const [xi,yi]=OUT[i],[xj,yj]=OUT[j];
+      if(((yi>v)!=(yj>v)) && (u<(xj-xi)*(v-yi)/(yj-yi)+xi)) hit=!hit;
+    } return hit;};
+  function size(){W=c.clientWidth;H=c.clientHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);build();}
+  function build(){
+    let targetFrac=0.56;
+    const stg=document.querySelector('.stage'), win=document.querySelector('.w-in');
+    if(stg&&win){ const sr=stg.getBoundingClientRect(), wr=win.getBoundingClientRect();
+      if(sr.width>0) targetFrac=Math.min(0.92,(wr.right-sr.left)/sr.width); }
+    BW = Math.min(W*0.66, 660);
+    BH = Math.min(H*0.98, BW*0.80);
+    BX = targetFrac*W - 0.925*BW;
+    if(BX < W*0.01){ BW=(targetFrac*W - W*0.01)/0.925; BH=Math.min(H*0.98,BW*0.80); BX=W*0.01; }
+    BY = (H-BH)/2;
+    /* nodes: blue-noise sampling at the measured spacing, outline points included */
+    const pts=[];
+    OUT.forEach((q,i)=>{ const r=OUT[(i+1)%OUT.length];
+      pts.push([q[0],q[1]]);
+      if(Math.hypot(r[0]-q[0],r[1]-q[1])>MINSEP*1.5) pts.push([(q[0]+r[0])/2,(q[1]+r[1])/2]); });
+    let guard=0;
+    while(pts.length<96 && guard++<9000){
+      const u=Math.random(), v=Math.random();
+      if(!inside(u,v)) continue;
+      if(pts.some(q=>Math.hypot(q[0]-u,q[1]-v)<MINSEP)) continue;
+      pts.push([u,v]);
+    }
+    P=pts.map(q=>({u:q[0],v:q[1],x:BX+q[0]*BW,y:BY+q[1]*BH,
+                   rad:(RMIN+Math.random()*(RMAX-RMIN))*BW*(Math.random()<0.18?1.5:1)}));
+    /* edges: each node keeps its 2-3 nearest neighbours inside the link radius */
+    const seen={}; EDG=[];
+    P.forEach((a,i)=>{
+      const near=[];
+      P.forEach((b,j)=>{ if(i===j) return;
+        const d=Math.hypot(a.u-b.u,a.v-b.v); if(d<LINK) near.push([d,j]); });
+      near.sort((m,n)=>m[0]-n[0]);
+      near.slice(0, 2+(Math.random()<0.45?1:0)).forEach(([d,j])=>{
+        const k=Math.min(i,j)+'_'+Math.max(i,j);
+        if(!seen[k]){ seen[k]=1; EDG.push([i,j]); }
+      });
+    });
+    SPARK=[];
+    for(let i=0;i<12;i++){const a=Math.random()*6.283, rr=0.58+Math.random()*0.40;
+      SPARK.push({x:BX+BW*(0.5+Math.cos(a)*rr), y:BY+BH*(0.5+Math.sin(a)*rr*0.95), r:Math.random()*1.5+0.7});}
+  }
+  let t=1.7;
+  function frame(){
+    if(!reduce) t+=0.016;
+    x.clearRect(0,0,W,H);
+    const wavePh=u=>Math.pow(Math.max(0,Math.sin(t*1.25 - u*4.4)),5);
+    /* contour */
+    x.beginPath();
+    OUT.forEach((q,i)=>{const X=BX+q[0]*BW, Y=BY+q[1]*BH; i?x.lineTo(X,Y):x.moveTo(X,Y);});
+    x.closePath();
+    x.strokeStyle='rgba(120,230,255,.55)'; x.lineWidth=2.0;
+    x.shadowBlur=18; x.shadowColor='rgba(94,243,214,.5)'; x.stroke(); x.shadowBlur=0;
+    /* edges */
+    EDG.forEach(e=>{
+      const a=P[e[0]], b=P[e[1]], act=wavePh((a.u+b.u)/2);
+      x.strokeStyle='rgba(168,205,255,'+(0.30+act*0.60).toFixed(3)+')';
+      x.lineWidth=1.0+act*1.5;
+      x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke();
+    });
+    /* sparks */
+    SPARK.forEach((sp,i)=>{
+      const fl=0.35+0.65*Math.max(0,Math.sin(t*1.3+i));
+      x.beginPath();x.arc(sp.x,sp.y,sp.r,0,6.283);
+      x.fillStyle='rgba(150,190,255,'+(fl*0.6).toFixed(2)+')';x.fill();
+    });
+    /* nodes */
+    P.forEach(n=>{
+      const act=wavePh(n.u);
+      x.beginPath();x.arc(n.x,n.y,n.rad+act*2.6,0,6.283);
+      x.fillStyle = act>.25? 'rgba(94,243,214,'+(0.75+act*.25).toFixed(2)+')' : 'rgba(196,205,255,.78)';
+      x.shadowBlur=act>.45?15:0; x.shadowColor='rgba(94,243,214,.9)';
+      x.fill(); x.shadowBlur=0;
+    });
+    if(!reduce) requestAnimationFrame(frame);
+  }
+  function redraw(){ size(); if(reduce) frame(); }
+  addEventListener('resize',redraw); size(); frame();
+  addEventListener('load',()=>setTimeout(redraw,60)); setTimeout(redraw,400); setTimeout(redraw,1200);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>redraw());
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) redraw(); });
+})();
+
+/* ---------------- mini animations ---------------- */
+function mini(canvas, kind){
+  const x = canvas.getContext('2d'); let W,H,dpr=Math.min(devicePixelRatio||1,2);
+  function size(){ W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=W*dpr;canvas.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0); }
+  size(); addEventListener('resize',()=>{size(); if(reduce) draw();});
+  let t=0, live=false;
+  new IntersectionObserver(e=>{live=e[0].isIntersecting;}).observe(canvas);
+  function env(u,c,w){ return Math.exp(-((u-c)*(u-c))/(2*w*w)); }
+  function draw(){
+    t+=reduce?0:0.018;
+    x.clearRect(0,0,W,H);
+    const mid=H*0.62;
+    if(kind==='theta'||kind==='sleep'){
+      const slow = kind==='sleep';
+      x.lineWidth=1.6; x.strokeStyle=slow?'#b07bff':'#5ef3d6'; x.beginPath();
+      for(let i=0;i<=W;i++){
+        const u=i/W;
+        let y = mid + Math.sin(u*(slow?7:22) - t*(slow?1.6:4.4))*(slow?16:11);
+        if(slow){ // ripple packets riding the up-states
+          const pk = ((u*1.0 + t*0.14)%1);
+          const e = env(pk,.5,.045);
+          y += Math.sin(u*300 - t*26)*13*e;
+        }
+        i?x.lineTo(i,y):x.moveTo(i,y);
+      }
+      x.stroke();
+      // spikes phase locked
+      x.strokeStyle=slow?'rgba(255,209,102,.95)':'rgba(255,107,166,.95)'; x.lineWidth=1.3;
+      for(let k=0;k<26;k++){
+        const u=(k/26 + (t*(slow?.03:.07))%1)%1, i=u*W;
+        const ph = Math.sin(u*(slow?7:22)-t*(slow?1.6:4.4));
+        let fire = ph>0.75;
+        if(slow){ const pk=((u+t*0.14)%1); fire = env(pk,.5,.05)>.45 && Math.random()>.45; }
+        if(fire){ const yy=H*0.17+ (k%4)*4; x.beginPath(); x.moveTo(i,yy); x.lineTo(i,yy+6); x.stroke(); }
+      }
+    }
+    else if(kind==='replay'){
+      const rows=9, gap=H/(rows+1.6);
+      for(let r=0;r<rows;r++){
+        x.strokeStyle='rgba(150,170,255,.10)'; x.lineWidth=1;
+        x.beginPath(); x.moveTo(0,gap*(r+1)); x.lineTo(W,gap*(r+1)); x.stroke();
+      }
+      // one slow "behavioral" sweep + fast compressed replays
+      const sweeps=[{off:0.0,sp:0.19,span:0.80,col:'#5ef3d6',w:4},
+                    {off:0.33,sp:0.19,span:0.11,col:'#ff6ba6',w:3},
+                    {off:0.62,sp:0.19,span:0.09,col:'#ffd166',w:3},
+                    {off:0.86,sp:0.19,span:0.10,col:'#b07bff',w:3}];
+      sweeps.forEach(s=>{
+        const head=((t*s.sp + s.off)%1.25)*1.0 - 0.1;
+        for(let r=0;r<rows;r++){
+          const u = head + (r/(rows-1))*s.span;
+          if(u<0||u>1) continue;
+          x.fillStyle=s.col; x.globalAlpha=0.95;
+          x.fillRect(u*W, gap*(r+1)-3.4, s.w, 6.8);
+          x.globalAlpha=0.25;
+          x.fillRect(u*W-s.w*1.6, gap*(r+1)-3.4, s.w, 6.8);
+        }
+      }); x.globalAlpha=1;
+    }
+    else if(kind==='predict'){
+      const f=u=>Math.sin(u*9-t*2.2)*13 + Math.sin(u*3.3-t*1.1)*8;
+      x.lineWidth=1.8; x.strokeStyle='#5ef3d6'; x.beginPath();
+      for(let i=0;i<=W;i++){const u=i/W;const y=mid-8+f(u); i?x.lineTo(i,y):x.moveTo(i,y);} x.stroke();
+      x.setLineDash([5,4]); x.strokeStyle='#b07bff'; x.beginPath();
+      for(let i=0;i<=W;i++){const u=i/W;const y=mid-8+f(u+0.035)*0.92; i?x.lineTo(i,y):x.moveTo(i,y);} x.stroke();
+      x.setLineDash([]);
+      for(let i=0;i<W;i+=7){
+        const u=i/W, a=mid-8+f(u), b=mid-8+f(u+0.035)*0.92, d=Math.abs(a-b);
+        if(d>3.2){ x.strokeStyle='rgba(255,107,166,'+Math.min(.85,d/16).toFixed(2)+')'; x.lineWidth=1.4;
+          x.beginPath(); x.moveTo(i,a); x.lineTo(i,b); x.stroke(); }
+      }
+      x.fillStyle='rgba(176,123,255,.85)'; x.font='9px system-ui'; x.fillText('prediction', 8, 14);
+      x.fillStyle='rgba(94,243,214,.85)'; x.fillText('input', 8, 26);
+    }
+    if(live||reduce) requestAnimationFrame(draw); else setTimeout(()=>requestAnimationFrame(draw),300);
+  }
+  draw();
+}
+document.querySelectorAll('canvas[data-anim]').forEach(c=>mini(c,c.dataset.anim));
+
+/* ---------------- hub and spoke map ---------------- */
+const SVGNS='http://www.w3.org/2000/svg';
+const edgesG=document.getElementById('edges'), nodesG=document.getElementById('nodes');
+const CX=380, CY=380, R=268, LR=322;
+const pos={};
+
+CH.forEach((c,i)=>{
+  const a = -Math.PI/2 + i/CH.length*Math.PI*2;
+  const px=CX+Math.cos(a)*R, py=CY+Math.sin(a)*R;
+  pos[c.n]={x:px,y:py,a:a};
+  const e=document.createElementNS(SVGNS,'line');
+  e.setAttribute('class','edge'); e.setAttribute('x1',CX); e.setAttribute('y1',CY);
+  e.setAttribute('x2',px); e.setAttribute('y2',py); e.dataset.n=c.n; edgesG.appendChild(e);
+
+  const g=document.createElementNS(SVGNS,'g');
+  g.setAttribute('class','node'); g.dataset.n=c.n; g.setAttribute('tabindex','0');
+  const ci=document.createElementNS(SVGNS,'circle');
+  ci.setAttribute('cx',px); ci.setAttribute('cy',py); ci.setAttribute('r',23);
+  const tx=document.createElementNS(SVGNS,'text');
+  tx.setAttribute('x',px); tx.setAttribute('y',py); tx.textContent = c.n===0?'0':c.n;
+  g.appendChild(ci); g.appendChild(tx); nodesG.appendChild(g);
+
+  // ring label
+  const lx=CX+Math.cos(a)*LR, ly=CY+Math.sin(a)*LR;
+  const words = c.short.split(' ');
+  const lines=[]; let cur='';
+  words.forEach(w=>{ if((cur+' '+w).trim().length>17){lines.push(cur.trim());cur=w;} else cur+=' '+w; });
+  if(cur.trim())lines.push(cur.trim());
+  const anchor = Math.cos(a)>0.25?'start':(Math.cos(a)<-0.25?'end':'middle');
+  lines.forEach((ln,k)=>{
+    const t2=document.createElementNS(SVGNS,'text');
+    t2.setAttribute('class','lbl'); t2.setAttribute('x',lx);
+    t2.setAttribute('y',ly + (k-(lines.length-1)/2)*12);
+    t2.setAttribute('text-anchor',anchor); t2.dataset.n=c.n; t2.textContent=ln;
+    nodesG.appendChild(t2);
+  });
+  g.addEventListener('click',()=>select(c.n));
+  g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();select(c.n);}});
+  g.addEventListener('mouseenter',()=>e.classList.add('on'));
+  g.addEventListener('mouseleave',()=>{ if(+e.dataset.n!==current) e.classList.remove('on'); });
+});
+let current=null;
+const detail=document.getElementById('detail');
+function select(n, scroll){
+  current=n;
+  const c=CH.find(d=>d.n===n);
+  document.querySelectorAll('#nodes .node').forEach(g=>g.classList.toggle('on',+g.dataset.n===n));
+  document.querySelectorAll('.edge').forEach(e=>e.classList.toggle('on',+e.dataset.n===n));
+  document.querySelectorAll('.lbl').forEach(l=>l.style.fill = (+l.dataset.n===n)?'#ffffff':'');
+  detail.innerHTML =
+    '<div class="num">'+(n===0?'Week one':'Chapter '+n)+'</div>'+
+    '<h3>'+c.title+'</h3>'+
+    '<p class="hook">'+c.hook+'</p>'+
+    '<ul>'+c.topics.map(t=>'<li>'+t+'</li>').join('')+'</ul>'+
+    '<div class="tagrow">'+c.tags.map(t=>'<span class="tag">'+t+'</span>').join('')+'</div>'+
+    '<p class="hint">Paired with a primary research article, presented by a student.</p>';
+  if(scroll) document.getElementById('map-section').scrollIntoView({behavior:'smooth',block:'start'});
+}
+select(8);
+
+/* ---------------- word cloud: fixed 820x820 canvas, packed once ---------------- */
+(function(){
+  const box=document.getElementById('cloudBox'), cv=document.getElementById('cloudCanvas'),
+        info=document.getElementById('cloudInfo');
+  if(!cv) return;
+  const S=820, dpr=Math.min(devicePixelRatio||1,2);
+  cv.width=S*dpr; cv.height=S*dpr;
+  const x=cv.getContext('2d'); x.setTransform(dpr,0,0,dpr,0,0);
+  const wmax=Math.max(...CLOUD.map(d=>d.w||d.n));
+  const items=CLOUD.slice().sort((a,b)=>(b.w||b.n)-(a.w||a.n)).map((d,i)=>{
+    const size = 13 + 58*Math.pow((d.w||d.n)/wmax, .55);
+    const FORCE={'sleep':0,'hippocampus':90};
+    const rot  = (d.t in FORCE)? FORCE[d.t] : ((i%3===1 && d.t.length<=14) ? 90 : 0);
+    x.font='700 '+size+'px "Segoe UI",system-ui';
+    const tw=x.measureText(d.t).width, th=size*0.98;
+    return {d, size, rot, col:PAL[i%PAL.length],
+            w: rot? th : tw, h: rot? tw : th};
+  });
+  const placed=[], pad=2.5;
+  const hit=a=>placed.some(b=> a.x<b.x+b.w+pad && a.x+a.w+pad>b.x && a.y<b.y+b.h+pad && a.y+a.h+pad>b.y);
+  function tryPlace(it){
+    const cx=S/2, cy=S/2, A=0.85, DT=0.05, TMAX=S/A;
+    const phase=Math.random()*6.283;
+    for(let th=0; th<TMAX; th+=DT){
+      const r=A*th;
+      const X=cx + r*Math.cos(th+phase)*1.12 - it.w/2;
+      const Y=cy + r*Math.sin(th+phase)*1.06 - it.h/2;
+      if(X<4||Y<4||X+it.w>S-4||Y+it.h>S-4) continue;
+      const cand={x:X,y:Y,w:it.w,h:it.h};
+      if(!hit(cand)){ it.x=X; it.y=Y; placed.push(cand); return true; }
+    }
+    return false;
+  }
+  items.forEach(it=>{
+    for(let attempt=0; attempt<4; attempt++){
+      if(tryPlace(it)) return;
+      it.size*=0.86;                       /* shrink and try again rather than drop the word */
+      x.font='700 '+it.size+'px "Segoe UI",system-ui';
+      const tw=x.measureText(it.d.t).width, th=it.size*0.98;
+      it.w = it.rot? th : tw; it.h = it.rot? tw : th;
+    }
+  });
+  const shown=items.filter(it=>it.x!==undefined);
+  let sel=null;
+  function paint(){
+    x.clearRect(0,0,S,S);
+    shown.forEach(it=>{
+      x.save();
+      x.globalAlpha = (sel && sel!==it) ? 0.16 : (0.70+0.30*((it.d.w||it.d.n)/wmax));
+      x.fillStyle=it.col;
+      x.font='700 '+it.size+'px "Segoe UI",system-ui';
+      x.textBaseline='top';
+      if(it.rot){ x.translate(it.x, it.y+it.h); x.rotate(-Math.PI/2); x.fillText(it.d.t, 0, 0); }
+      else      { x.fillText(it.d.t, it.x, it.y); }
+      x.restore();
+    });
+  }
+  paint();
+  cv.addEventListener('click',ev=>{
+    const r=cv.getBoundingClientRect();
+    const px=(ev.clientX-r.left)*S/r.width, py=(ev.clientY-r.top)*S/r.height;
+    const found=shown.find(it=> px>=it.x && px<=it.x+it.w && py>=it.y && py<=it.y+it.h);
+    if(!found){ sel=null; info.textContent='Pick a word.'; paint(); return; }
+    sel=found; paint();
+    const chips=found.d.ch.map(n=>{const ch=CH.find(z=>z.n===n); return ch?
+      '<a href="#map-section" data-go="'+n+'" style="color:var(--c2);text-decoration:none;border-bottom:1px dotted">Ch '+n+' '+ch.title.split(':')[0]+'</a>':'';}).filter(Boolean).join(' &middot; ');
+    info.innerHTML='<b>'+found.d.t+'</b> appears <b>'+found.d.n+'</b> times across the book.<br>We take it on in: '+chips;
+    info.querySelectorAll('[data-go]').forEach(a=>a.addEventListener('click',e2=>{e2.preventDefault();select(+a.dataset.go,true);}));
+  });
+  window.__cloudReport=()=>({placed:shown.length, total:CLOUD.length,
+    overlaps: shown.reduce((acc,a,i)=>acc+shown.slice(i+1).filter(b=>
+      a.x<b.x+b.w && a.x+a.w>b.x && a.y<b.y+b.h && a.y+a.h>b.y).length,0)});
+})();
+
+/* ---------------- reveal ---------------- */
+if(!reduce && 'IntersectionObserver' in window) document.body.classList.add('anim');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.14});
+document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=(i%4*60)+'ms';io.observe(el);});
+</script>
+</body>
+</html>
